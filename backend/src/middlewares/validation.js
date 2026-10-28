@@ -1,0 +1,72 @@
+import { z } from "zod";
+z.config(z.locales.vi());
+const text = (max) =>
+  z
+    .string()
+    .trim()
+    .min(1, "Không được để trống.")
+    .max(max, `Tối đa ${max} ký tự.`);
+const optionalText = (max) =>
+  z
+    .union([z.string().trim().max(max), z.null()])
+    .optional()
+    .transform((v) => v || null);
+const date = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày phải có dạng YYYY-MM-DD.")
+  .refine(
+    (v) =>
+      !Number.isNaN(Date.parse(v)) &&
+      new Date(v).toISOString().slice(0, 10) === v,
+    "Ngày không tồn tại.",
+  );
+export const idSchema = z
+  .union([z.number(), z.string().regex(/^[1-9]\d*$/)])
+  .pipe(z.coerce.number().int().min(1).max(2147483647));
+export const bookSchema = z
+  .object({
+    title: text(200),
+    author: text(150),
+    category: optionalText(100),
+    isbn: optionalText(20),
+    quantity: z.number().int().min(0).max(1000000),
+  })
+  .strict();
+export const readerSchema = z
+  .object({
+    full_name: text(150),
+    email: z
+      .union([z.email().max(150), z.literal(""), z.null()])
+      .optional()
+      .transform((v) => (v ? v.toLowerCase() : null)),
+    phone: optionalText(20).refine(
+      (v) => !v || /^[+\d\s().-]{7,20}$/.test(v),
+      "Số điện thoại không hợp lệ.",
+    ),
+  })
+  .strict();
+export const borrowSchema = z
+  .object({
+    book_id: idSchema,
+    reader_id: idSchema,
+    borrow_date: date,
+    due_date: date,
+  })
+  .strict()
+  .refine((v) => v.due_date >= v.borrow_date, {
+    message: "Hạn trả phải từ ngày mượn trở đi.",
+    path: ["due_date"],
+  });
+export const returnSchema = z.object({ return_date: date.optional() }).strict();
+export const listSchema = z
+  .object({
+    q: z.string().trim().max(200).default(""),
+    page: z.coerce.number().int().min(1).max(100000).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+    status: z.enum(["ALL", "BORROWED", "RETURNED", "OVERDUE"]).default("ALL"),
+  })
+  .strict();
+export const parseList = (query) => {
+  const value = listSchema.parse(query);
+  return { ...value, offset: (value.page - 1) * value.limit };
+};

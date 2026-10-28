@@ -1,0 +1,29 @@
+import "dotenv/config";
+import pg from "pg";
+
+// Keep DATE as YYYY-MM-DD; a JavaScript Date would shift it across time zones.
+pg.types.setTypeParser(1082, (value) => value);
+export const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.PG_SSL === "true" ? { rejectUnauthorized: true } : false,
+  max: 10,
+  connectionTimeoutMillis: 5000,
+  idleTimeoutMillis: 30000,
+  options: "-c timezone=Asia/Ho_Chi_Minh",
+});
+pool.on("error", () => console.error("PostgreSQL: kết nối nền bị gián đoạn."));
+
+export async function transaction(work) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}

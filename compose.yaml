@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: library_management
+      POSTGRES_USER: library_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node scripts/setup-local.mjs first}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - library_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U library_app -d library_management"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  library_data:
