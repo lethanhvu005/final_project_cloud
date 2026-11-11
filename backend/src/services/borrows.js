@@ -1,7 +1,7 @@
 import { pool, transaction } from "../config/db.js";
 import { AppError } from "../middlewares/errors.js";
 
-export const joined = `SELECT br.*, b.title AS book_title, b.author, r.full_name AS reader_name,
+export const joined = `SELECT br.*, b.title AS book_title, b.author, b.cover_url, b.category AS book_category, r.full_name AS reader_name,
   CASE WHEN br.status='RETURNED' THEN 'RETURNED' WHEN br.due_date<CURRENT_DATE THEN 'OVERDUE' ELSE 'BORROWED' END AS display_status
   FROM borrow_records br JOIN books b ON b.id=br.book_id JOIN readers r ON r.id=br.reader_id`;
 export async function list({ q, status, page, limit, offset }) {
@@ -115,6 +115,9 @@ export async function dashboard() {
     const { rows: categories } = await client.query(
       "SELECT coalesce(nullif(category,''),'Chưa phân loại') name, count(*)::int count FROM books GROUP BY 1 ORDER BY count(*) DESC LIMIT 5",
     );
-    return { ...stats, recent_borrows, categories };
+    const { rows: featured_books } = await client.query(
+      "SELECT id, title, author, category, isbn, quantity, available_quantity, cover_url FROM books ORDER BY available_quantity DESC, id ASC LIMIT 6",
+    );
+    return { ...stats, recent_borrows, categories, featured_books };
   });
 }

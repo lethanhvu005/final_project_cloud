@@ -20,7 +20,7 @@ try {
   url.pathname = `/${name}`;
   const child = spawn(
     process.execPath,
-    ["--test", "test/integration.test.js"],
+    ["--test", "test/integration.test.js", "test/csv.test.js"],
     {
       stdio: "inherit",
       env: {

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="340" rx="12" fill="url(#bg)"/>
+  <rect x="0" y="0" width="14" height="340" fill="#082f49" opacity="0.5"/>
+  <circle cx="170" cy="218" r="42" fill="#bae6fd" opacity="0.22"/>
+  <path d="M148 218 L170 182 L192 218 L170 254 Z" fill="#fef08a" opacity="0.8"/>
+  <rect x="24" y="24" width="196" height="292" rx="6" fill="none" stroke="#bae6fd" stroke-opacity="0.3" stroke-width="1.2"/>
+  <text x="34" y="54" fill="#bae6fd" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700" letter-spacing="2">CẢM HỨNG SỐNG</text>
+  <text x="34" y="94" fill="#ffffff" font-family="Georgia, serif" font-size="22" font-weight="700">Tuổi trẻ</text>
+  <text x="34" y="122" fill="#fef08a" font-family="Georgia, serif" font-size="22" font-weight="700">đáng giá</text>
+  <text x="34" y="150" fill="#ffffff" font-family="Georgia, serif" font-size="22" font-weight="700">bao nhiêu?</text>
+  <line x1="34" y1="168" x2="108" y2="168" stroke="#fef08a" stroke-width="2"/>
+  <text x="34" y="300" fill="#e0f2fe" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600">Rosie Nguyễn</text>
+</svg>

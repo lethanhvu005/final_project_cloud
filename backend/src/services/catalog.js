@@ -4,7 +4,7 @@ import { AppError } from "../middlewares/errors.js";
 // Resource names come only from these server-owned definitions, never from request data.
 const definitions = {
   books: {
-    fields: ["title", "author", "category", "isbn", "quantity"],
+    fields: ["title", "author", "category", "isbn", "quantity", "cover_url"],
     search: ["title", "author", "isbn"],
   },
   readers: {
@@ -12,10 +12,34 @@ const definitions = {
     search: ["full_name", "email", "phone"],
   },
 };
-export async function list(resource, { q, page, limit, offset }) {
-  const where = definitions[resource].search
+export async function list(
+  resource,
+  {
+    q,
+    page,
+    limit,
+    offset,
+    category = "",
+    availability = "ALL",
+    sort = "newest",
+  },
+) {
+  const search = definitions[resource].search
     .map((field) => `${field} ILIKE $1`)
     .join(" OR ");
+  const values = [`%${q}%`];
+  let where = `(${search})`;
+  if (resource === "books") {
+    values.push(category, availability);
+    where +=
+      " AND ($2='' OR category=$2) AND ($3='ALL' OR ($3='AVAILABLE' AND available_quantity>0) OR ($3='EMPTY' AND available_quantity=0))";
+  }
+  const order =
+    sort === "name"
+      ? `${resource === "books" ? "title" : "full_name"} ASC, id DESC`
+      : sort === "stock" && resource === "books"
+        ? "available_quantity ASC, id DESC"
+        : "id DESC";
   // Repeatable-read gives count and rows the same database snapshot.
   return transaction(async (client) => {
     await client.query(
@@ -25,14 +49,33 @@ export async function list(resource, { q, page, limit, offset }) {
       rows: [{ total }],
     } = await client.query(
       `SELECT count(*)::int total FROM ${resource} WHERE ${where}`,
-      [`%${q}%`],
+      values,
     );
     const { rows } = await client.query(
-      `SELECT * FROM ${resource} WHERE ${where} ORDER BY id DESC LIMIT $2 OFFSET $3`,
-      [`%${q}%`, limit, offset],
+      `SELECT * FROM ${resource} WHERE ${where} ORDER BY ${order} LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+      [...values, limit, offset],
     );
+    const categories =
+      resource === "books"
+        ? (
+            await client.query(
+              "SELECT DISTINCT category FROM books WHERE category IS NOT NULL AND category<>'' ORDER BY category",
+            )
+          ).rows.map((row) => row.category)
+        : [];
+    const summary =
+      resource === "books"
+        ? (
+            await client.query(
+              `SELECT coalesce(sum(quantity),0)::int total_copies, coalesce(sum(available_quantity),0)::int available_copies FROM books WHERE ${where}`,
+              values,
+            )
+          ).rows[0]
+        : null;
     return {
       data: rows,
+      categories,
+      summary,
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     };
   });

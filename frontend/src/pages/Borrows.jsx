@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Check, Plus, Search } from "lucide-react";
 import { api, errorMessage } from "../services/api";
 import { useApi, useDebounce } from "../hooks/useApi";
+import BookCover from "../components/BookCover";
 import {
   Modal,
   PageHeading,
@@ -14,6 +15,7 @@ import {
   useToast,
 } from "../components/UI";
 import RecordPicker from "../components/RecordPicker";
+
 export default function Borrows() {
   const [params, setParams] = useSearchParams();
   const [page, setPage] = useState(1),
@@ -36,6 +38,7 @@ export default function Borrows() {
     result = useApi("/borrows", { q, status, page, limit: 10 }),
     toast = useToast(),
     rows = result.data?.data || [];
+
   function close() {
     setCreating(false);
     setReturning(null);
@@ -46,6 +49,7 @@ export default function Borrows() {
       setParams(next, { replace: true });
     }
   }
+
   function openCreate() {
     setBook(null);
     setReader(null);
@@ -54,6 +58,7 @@ export default function Borrows() {
     setError("");
     setCreating(true);
   }
+
   async function submit(e) {
     e.preventDefault();
     setError("");
@@ -79,6 +84,7 @@ export default function Borrows() {
       setBusy(false);
     }
   }
+
   async function returnBook(e) {
     e.preventDefault();
     setBusy(true);
@@ -97,12 +103,13 @@ export default function Borrows() {
       setBusy(false);
     }
   }
+
   return (
     <>
       <PageHeading
         eyebrow="LƯU THÔNG THƯ VIỆN"
         title="Mượn & trả sách"
-        description="Theo dõi mỗi lượt mượn, để sách luôn tiếp nối hành trình."
+        description="Theo dõi mỗi lượt mượn trực quan với ảnh bìa sách, để tri thức luôn tiếp nối hành trình."
         action={
           <button className="button primary" onClick={openCreate}>
             <Plus size={18} />
@@ -170,14 +177,19 @@ export default function Borrows() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {rows.map((row, idx) => (
                   <tr key={row.id}>
                     <td className="record-id">
                       #{String(row.id).padStart(4, "0")}
                     </td>
                     <td>
-                      <strong>{row.book_title}</strong>
-                      <small>{row.reader_name}</small>
+                      <div className="book-cell">
+                        <BookCover book={row} index={idx} size="sm" />
+                        <div>
+                          <strong>{row.book_title}</strong>
+                          <small>{row.reader_name}</small>
+                        </div>
+                      </div>
                     </td>
                     <td>{formatDate(row.borrow_date)}</td>
                     <td
@@ -284,9 +296,14 @@ export default function Borrows() {
         <Modal title="Ghi nhận trả sách" onClose={close} busy={busy}>
           <form onSubmit={returnBook}>
             <div className="return-summary">
-              <strong>{returning.book_title}</strong>
-              <p>Độc giả: {returning.reader_name}</p>
-              <p>Hạn trả: {formatDate(returning.due_date)}</p>
+              <div className="book-cell">
+                <BookCover book={returning} size="md" />
+                <div>
+                  <strong>{returning.book_title}</strong>
+                  <p>Độc giả: {returning.reader_name}</p>
+                  <p>Hạn trả: {formatDate(returning.due_date)}</p>
+                </div>
+              </div>
             </div>
             <label>
               Ngày trả thực tế

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="55%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="340" rx="12" fill="url(#bg)"/>
+  <rect x="0" y="0" width="14" height="340" fill="#09122c" opacity="0.5"/>
+  <circle cx="126" cy="205" r="68" fill="#60a5fa" opacity="0.18"/>
+  <circle cx="126" cy="205" r="46" fill="#93c5fd" opacity="0.24"/>
+  <path d="M62 205 Q126 150 190 205 Q126 260 62 205 Z" fill="none" stroke="#bfdbfe" stroke-width="2.2" stroke-opacity="0.7"/>
+  <circle cx="126" cy="205" r="18" fill="#dbeafe" opacity="0.85"/>
+  <circle cx="126" cy="205" r="8" fill="#1e3a8a"/>
+  <rect x="24" y="24" width="196" height="292" rx="6" fill="none" stroke="#bfdbfe" stroke-opacity="0.28" stroke-width="1.2"/>
+  <text x="34" y="54" fill="#93c5fd" font-family="Georgia, serif" font-size="10" font-weight="700" letter-spacing="2">TIỂU THUYẾT</text>
+  <text x="34" y="106" fill="#ffffff" font-family="Georgia, serif" font-size="31" font-weight="700">Mắt biếc</text>
+  <line x1="34" y1="124" x2="112" y2="124" stroke="#93c5fd" stroke-width="2"/>
+  <text x="34" y="300" fill="#dbeafe" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600">Nguyễn Nhật Ánh</text>
+</svg>

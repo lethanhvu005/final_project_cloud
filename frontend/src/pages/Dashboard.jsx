@@ -6,19 +6,24 @@ import {
   Library,
   Plus,
   Repeat2,
+  Sparkles,
   Users,
 } from "lucide-react";
 import { useApi } from "../hooks/useApi";
+import BookCover from "../components/BookCover";
 import { PageHeading, State, Status, formatDate } from "../components/UI";
+
 export default function Dashboard() {
   const { data, loading, error, reload } = useApi("/dashboard/stats");
   const stats = data?.data;
+  const featured = stats?.featured_books || [];
+
   return (
     <>
       <PageHeading
         eyebrow="KHÔNG GIAN TRI THỨC"
         title="Tổng quan thư viện"
-        description="Mọi hoạt động thư viện, trong một góc nhìn."
+        description="Mọi hoạt động thư viện, kệ sách trực quan và lưu thông trong một góc nhìn."
         action={
           <Link className="button primary" to="/borrows?new=1">
             <Plus size={18} />
@@ -30,7 +35,7 @@ export default function Dashboard() {
       {!loading && !error && stats && (
         <>
           <div className="welcome-banner">
-            <div>
+            <div className="banner-content">
               <span className="banner-label">
                 <span /> SẴN SÀNG CHO MỘT NGÀY MỚI
               </span>
@@ -39,36 +44,35 @@ export default function Dashboard() {
                 <br />
                 Giá trị được nhân lên.
               </h2>
-              <p>Cùng quản lý và lan tỏa những cuốn sách hay.</p>
-              <Link to="/books">
-                Khám phá kho sách <ArrowRight size={17} />
-              </Link>
+              <p>
+                Cùng quản lý, trực quan hóa bìa sách và lan tỏa những tác phẩm
+                hay đến cộng đồng đọc giả.
+              </p>
+              <div className="banner-actions">
+                <Link to="/books" className="banner-cta">
+                  Khám phá kho sách <ArrowRight size={17} />
+                </Link>
+                <span className="banner-pill">
+                  <Sparkles size={14} /> {stats.available_copies} bản sẵn sàng
+                </span>
+              </div>
             </div>
             <div className="book-art" aria-hidden="true">
               <div className="art-circle" />
-              <div className="book book-one">
-                <span>
-                  THE
-                  <br />
-                  ART OF
-                  <br />
-                  <b>READING</b>
-                </span>
-                <i />
+              <div className="hero-cover hero-cover-1">
+                <img src="/covers/hoa-vang.svg" alt="" />
               </div>
-              <div className="book book-two">
-                <span>MỞ MỘT CUỐN SÁCH</span>
-                <b>
-                  Mở ra
-                  <br />
-                  thế giới.
-                </b>
-                <i />
+              <div className="hero-cover hero-cover-2">
+                <img src="/covers/nha-gia-kim.svg" alt="" />
+              </div>
+              <div className="hero-cover hero-cover-3">
+                <img src="/covers/clean-code.svg" alt="" />
               </div>
               <div className="art-star">✦</div>
               <div className="book-shadow" />
             </div>
           </div>
+
           <div className="stats-grid">
             {[
               [
@@ -112,12 +116,53 @@ export default function Dashboard() {
               </div>
             ))}
           </div>
+
+          {featured.length > 0 && (
+            <section className="panel featured-shelf">
+              <div className="panel-heading">
+                <div>
+                  <h2>Kệ sách nổi bật</h2>
+                  <p>Những tác phẩm tiêu biểu đang sẵn có tại thư viện</p>
+                </div>
+                <Link to="/books" className="text-link">
+                  Mở toàn bộ kho sách <ArrowRight size={15} />
+                </Link>
+              </div>
+              <div className="featured-books-strip">
+                {featured.map((book, idx) => (
+                  <Link
+                    to="/books"
+                    className="featured-book-item"
+                    key={book.id}
+                  >
+                    <BookCover book={book} index={idx} size="lg" />
+                    <div className="featured-book-meta">
+                      <span className="category-chip">
+                        {book.category || "Chưa phân loại"}
+                      </span>
+                      <strong>{book.title}</strong>
+                      <small>{book.author}</small>
+                      <span
+                        className={`badge ${book.available_quantity ? "green" : "gray"}`}
+                      >
+                        <i />
+                        {book.available_quantity
+                          ? `Còn ${book.available_quantity}/${book.quantity} bản`
+                          : "Hết sách"}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           <div className="dashboard-grid">
             <section className="panel">
               <div className="panel-heading">
                 <div>
                   <h2>Hoạt động mượn gần đây</h2>
-                  <p>Theo dõi những lượt mượn mới nhất</p>
+                  <p>Theo dõi những lượt mượn mới nhất kèm bìa sách</p>
                 </div>
                 <Link to="/borrows" className="text-link">
                   Xem tất cả <ArrowRight size={15} />
@@ -134,11 +179,16 @@ export default function Dashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {stats.recent_borrows.map((row) => (
+                      {stats.recent_borrows.map((row, idx) => (
                         <tr key={row.id}>
                           <td>
-                            <strong>{row.book_title}</strong>
-                            <small>{row.reader_name}</small>
+                            <div className="book-cell">
+                              <BookCover book={row} index={idx} size="sm" />
+                              <div>
+                                <strong>{row.book_title}</strong>
+                                <small>{row.reader_name}</small>
+                              </div>
+                            </div>
                           </td>
                           <td>{formatDate(row.due_date)}</td>
                           <td>
@@ -153,6 +203,7 @@ export default function Dashboard() {
                 <State empty />
               )}
             </section>
+
             <section className="panel categories">
               <div className="panel-heading">
                 <div>
@@ -213,6 +264,7 @@ export default function Dashboard() {
               </div>
             </section>
           </div>
+
           <div className={`notice ${stats.overdue_borrows ? "warning" : ""}`}>
             <CircleAlert size={20} />
             <div>

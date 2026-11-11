@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b7f5a"/>
+      <stop offset="55%" stop-color="#145c43"/>
+      <stop offset="100%" stop-color="#0d3d2d"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="340" rx="12" fill="url(#bg)"/>
+  <rect x="0" y="0" width="14" height="340" fill="#07261b" opacity="0.45"/>
+  <circle cx="176" cy="82" r="38" fill="url(#sun)" opacity="0.9"/>
+  <path d="M0 245 Q75 210 140 242 T240 230 L240 340 L0 340 Z" fill="#22996e" opacity="0.65"/>
+  <path d="M0 268 Q95 235 175 268 T240 258 L240 340 L0 340 Z" fill="#0e4532"/>
+  <g fill="#facc15">
+    <circle cx="52" cy="252" r="6"/><circle cx="60" cy="248" r="4"/><circle cx="46" cy="258" r="4"/>
+    <circle cx="118" cy="264" r="6.5"/><circle cx="126" cy="259" r="4.5"/><circle cx="111" cy="269" r="4"/>
+    <circle cx="188" cy="254" r="6"/><circle cx="195" cy="249" r="4"/><circle cx="181" cy="260" r="4"/>
+    <circle cx="84" cy="285" r="5"/><circle cx="154" cy="288" r="5.5"/>
+  </g>
+  <rect x="24" y="24" width="196" height="292" rx="6" fill="none" stroke="#fef3c7" stroke-opacity="0.28" stroke-width="1.2"/>
+  <text x="34" y="54" fill="#fde68a" font-family="Georgia, serif" font-size="10" font-weight="700" letter-spacing="2">VĂN HỌC VIỆT NAM</text>
+  <text x="34" y="96" fill="#ffffff" font-family="Georgia, serif" font-size="22" font-weight="700">Tôi thấy</text>
+  <text x="34" y="124" fill="#fde047" font-family="Georgia, serif" font-size="23" font-weight="700">hoa vàng</text>
+  <text x="34" y="152" fill="#ffffff" font-family="Georgia, serif" font-size="21" font-weight="700">trên cỏ xanh</text>
+  <line x1="34" y1="170" x2="108" y2="170" stroke="#fde68a" stroke-width="2" stroke-opacity="0.8"/>
+  <text x="34" y="300" fill="#ecfdf5" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" letter-spacing="0.5">Nguyễn Nhật Ánh</text>
+</svg>

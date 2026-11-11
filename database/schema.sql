@@ -7,8 +7,10 @@ CREATE TABLE IF NOT EXISTS books (
   isbn VARCHAR(20) UNIQUE,
   quantity INTEGER NOT NULL DEFAULT 0 CHECK (quantity >= 0),
   available_quantity INTEGER NOT NULL DEFAULT 0 CHECK (available_quantity >= 0 AND available_quantity <= quantity),
+  cover_url VARCHAR(500),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE books ADD COLUMN IF NOT EXISTS cover_url VARCHAR(500);
 CREATE TABLE IF NOT EXISTS readers (
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   full_name VARCHAR(150) NOT NULL CHECK (btrim(full_name) <> ''),

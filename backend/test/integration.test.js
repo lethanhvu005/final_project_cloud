@@ -4,6 +4,55 @@ import { readFile } from "node:fs/promises";
 import request from "supertest";
 import { app } from "../src/app.js";
 import { pool } from "../src/config/db.js";
+test("Book filters, summaries and pagination use the same matching records", async () => {
+  const prefix = `Filter-${Date.now()}`;
+  for (const [title, quantity, category] of [
+    [`${prefix} B`, 0, prefix],
+    [`${prefix} A`, 3, prefix],
+    [`${prefix} C`, 8, `${prefix}-other`],
+  ]) {
+    assert.equal(
+      (
+        await api
+          .post("/api/books")
+          .send({ title, author: "Filter author", quantity, category })
+      ).status,
+      201,
+    );
+  }
+  const response = await api
+    .get("/api/books")
+    .query({ q: prefix, category: prefix, sort: "name", limit: 1 });
+  assert.equal(response.status, 200);
+  assert.equal(response.body.pagination.total, 2);
+  assert.equal(response.body.data[0].title, `${prefix} A`);
+  assert.equal(response.body.summary.total_copies, 3);
+  assert.equal(response.body.summary.available_copies, 3);
+  assert.ok(response.body.categories.includes(prefix));
+  const empty = await api
+    .get("/api/books")
+    .query({ q: prefix, category: prefix, availability: "EMPTY" });
+  assert.equal(empty.body.pagination.total, 1);
+  assert.equal(empty.body.data[0].quantity, 0);
+  const available = await api
+    .get("/api/books")
+    .query({ q: prefix, availability: "AVAILABLE", sort: "stock" });
+  assert.equal(available.body.pagination.total, 2);
+  assert.equal(available.body.data[0].quantity, 3);
+  const injected = await api
+    .get("/api/books")
+    .query({ category: "' OR 1=1 --" });
+  assert.equal(injected.body.pagination.total, 0);
+  for (const query of [
+    { availability: "BAD" },
+    { sort: "title; DROP TABLE books" },
+  ])
+    assert.equal((await api.get("/api/books").query(query)).status, 400);
+  // Remove only the three unused records created in this case.
+  for (const row of (await api.get("/api/books").query({ q: prefix })).body
+    .data)
+    await api.delete(`/api/books/${row.id}`);
+});
 if (process.env.LIBRARY_TEST_DATABASE !== "1")
   throw new Error("Chạy bằng npm test để dùng database tạm riêng.");
 const api = request(app);
@@ -89,9 +138,28 @@ test("Books CRUD, title/author/ISBN search and pagination", async () => {
   }
   const updated = await api
     .put(`/api/books/${b.id}`)
-    .send({ title: "Changed", author: "Changed author", quantity: 7 });
+    .send({
+      title: "Changed",
+      author: "Changed author",
+      quantity: 7,
+      cover_url: "/covers/clean-code.svg",
+    });
   assert.equal(updated.status, 200);
   assert.equal(updated.body.data.available_quantity, 7);
+  assert.equal(updated.body.data.cover_url, "/covers/clean-code.svg");
+  assert.equal(
+    (
+      await api
+        .put(`/api/books/${b.id}`)
+        .send({
+          title: "Changed",
+          author: "Changed author",
+          quantity: 7,
+          cover_url: "javascript:alert(1)",
+        })
+    ).status,
+    400,
+  );
   assert.equal(
     (await api.get("/api/books").query({ limit: 2, page: 2 })).body.data.length,
     2,

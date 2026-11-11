@@ -30,6 +30,10 @@ export const bookSchema = z
     category: optionalText(100),
     isbn: optionalText(20),
     quantity: z.number().int().min(0).max(1000000),
+    cover_url: optionalText(500).refine(
+      (v) => !v || /^(https?:\/\/\S+|\/[\w./-]+)$/i.test(v),
+      "URL ảnh bìa phải bắt đầu bằng http://, https:// hoặc /.",
+    ),
   })
   .strict();
 export const readerSchema = z
@@ -61,6 +65,9 @@ export const returnSchema = z.object({ return_date: date.optional() }).strict();
 export const listSchema = z
   .object({
     q: z.string().trim().max(200).default(""),
+    category: z.string().trim().max(100).default(""),
+    availability: z.enum(["ALL", "AVAILABLE", "EMPTY"]).default("ALL"),
+    sort: z.enum(["newest", "name", "stock"]).default("newest"),
     page: z.coerce.number().int().min(1).max(100000).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(10),
     status: z.enum(["ALL", "BORROWED", "RETURNED", "OVERDUE"]).default("ALL"),
