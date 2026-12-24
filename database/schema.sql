@@ -32,4 +32,5 @@ CREATE TABLE IF NOT EXISTS borrow_records (
 CREATE INDEX IF NOT EXISTS borrow_book_idx ON borrow_records(book_id);
 CREATE INDEX IF NOT EXISTS borrow_reader_idx ON borrow_records(reader_id);
 CREATE INDEX IF NOT EXISTS borrow_due_idx ON borrow_records(due_date) WHERE status = 'BORROWED';
+ALTER TABLE books ADD COLUMN IF NOT EXISTS description TEXT;
 COMMIT;

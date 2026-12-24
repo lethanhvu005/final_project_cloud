@@ -23,7 +23,7 @@ export default function Dashboard() {
       <PageHeading
         eyebrow="KHÔNG GIAN TRI THỨC"
         title="Tổng quan thư viện"
-        description="Mọi hoạt động thư viện, kệ sách trực quan và lưu thông trong một góc nhìn."
+        description="Theo dõi kho sách, độc giả và các phiếu cần xử lý."
         action={
           <Link className="button primary" to="/borrows?new=1">
             <Plus size={18} />
@@ -37,37 +37,33 @@ export default function Dashboard() {
           <div className="welcome-banner">
             <div className="banner-content">
               <span className="banner-label">
-                <span /> SẴN SÀNG CHO MỘT NGÀY MỚI
+                <span /> KỆ SÁCH HÔM NAY
               </span>
               <h2>
-                Tri thức được sẻ chia.
+                {stats.available_copies} bản sách
                 <br />
-                Giá trị được nhân lên.
+                sẵn sàng cho mượn
               </h2>
               <p>
-                Cùng quản lý, trực quan hóa bìa sách và lan tỏa những tác phẩm
-                hay đến cộng đồng đọc giả.
+                Thư viện có {stats.total_books} đầu sách. Độc giả đang giữ{" "}
+                {stats.active_borrows} bản.
               </p>
               <div className="banner-actions">
                 <Link to="/books" className="banner-cta">
                   Khám phá kho sách <ArrowRight size={17} />
                 </Link>
                 <span className="banner-pill">
-                  <Sparkles size={14} /> {stats.available_copies} bản sẵn sàng
+                  <Sparkles size={14} /> Tổng cộng {stats.total_copies} bản
                 </span>
               </div>
             </div>
             <div className="book-art" aria-hidden="true">
               <div className="art-circle" />
-              <div className="hero-cover hero-cover-1">
-                <img src="/covers/hoa-vang.svg" alt="" />
-              </div>
-              <div className="hero-cover hero-cover-2">
-                <img src="/covers/nha-gia-kim.svg" alt="" />
-              </div>
-              <div className="hero-cover hero-cover-3">
-                <img src="/covers/clean-code.svg" alt="" />
-              </div>
+              {featured.slice(0, 3).map((book, i) => (
+                <div key={book.id} className={`hero-cover hero-cover-${i + 1}`}>
+                  <BookCover book={book} />
+                </div>
+              ))}
               <div className="art-star">✦</div>
               <div className="book-shadow" />
             </div>

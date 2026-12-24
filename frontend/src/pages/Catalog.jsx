@@ -51,7 +51,7 @@ export default function Catalog({ resource }) {
     noun = isBook ? "sách" : "độc giả";
   const [search, setSearch] = useState(""),
     [page, setPage] = useState(1),
-    [viewMode, setViewMode] = useState("table"),
+    [viewMode, setViewMode] = useState("grid"),
     [editing, setEditing] = useState(null),
     [deleting, setDeleting] = useState(null),
     [previewBook, setPreviewBook] = useState(null),
@@ -351,7 +351,9 @@ export default function Catalog({ resource }) {
             <div className="book-gallery-grid">
               {rows.map((row, index) => (
                 <article className="book-gallery-card" key={row.id}>
-                  <div
+                  <button
+                    type="button"
+                    aria-label={`Xem chi tiết ${row.title}`}
                     className="book-gallery-visual"
                     onClick={() => setPreviewBook(row)}
                   >
@@ -362,7 +364,7 @@ export default function Catalog({ resource }) {
                       <i />
                       {row.available_quantity ? "Còn sách" : "Hết sách"}
                     </span>
-                  </div>
+                  </button>
                   <div className="book-gallery-body">
                     <span className="category-chip">
                       {row.category || "Chưa phân loại"}
@@ -529,10 +531,7 @@ export default function Catalog({ resource }) {
       </p>
 
       {previewBook && (
-        <Modal
-          title="Chi tiết đầu sách"
-          onClose={() => setPreviewBook(null)}
-        >
+        <Modal title="Chi tiết đầu sách" onClose={() => setPreviewBook(null)}>
           <div className="book-detail-modal">
             <div className="book-detail-cover">
               <BookCover book={previewBook} size="xl" />
@@ -542,7 +541,12 @@ export default function Catalog({ resource }) {
                 {previewBook.category || "Chưa phân loại"}
               </span>
               <h3>{previewBook.title}</h3>
-              <p className="book-detail-author">Tác giả: {previewBook.author}</p>
+              <p className="book-detail-author">
+                Tác giả: {previewBook.author}
+              </p>
+              {previewBook.description && (
+                <p className="synopsis">{previewBook.description}</p>
+              )}
               <div className="book-detail-stats">
                 <div>
                   <small>Mã ISBN</small>

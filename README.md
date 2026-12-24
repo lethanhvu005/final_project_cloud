@@ -364,3 +364,9 @@ Blueprint chọn gói `free`; nếu tài khoản không hỗ trợ, điều ch�
 | 7    | Kiểm thử, sửa lỗi và báo cáo                    | Bằng chứng chạy local/cloud, tài liệu hoàn chỉnh |
 
 Đây là kế hoạch học/thuyết trình, không phải tuyên bố dự án đã được thực hiện trong bảy ngày.
+
+## Bản cập nhật thư viện
+
+Neon đã có dữ liệu. Không cần chạy seed lại. Để cập nhật giao diện, triển khai frontend với VITE_API_URL trỏ đến https://final-project-cloud-1.onrender.com/api và giữ cấu hình Render hiện tại.
+
+Với PostgreSQL mới, chạy database/schema.sql, database/seed.sql rồi database/demo.sql theo thứ tự. Demo thêm 20 sách, 20 độc giả giả lập và 36 lượt mượn. Phiếu cũ trên Neon không được sao chép vào mã nguồn. ISBN của 10 bản ghi ban đầu là mã mẫu. URL bìa từ Tiki và Open Library, ảnh dự phòng được tạo tự động khi nguồn ngoài không khả dụng. Phần giới thiệu sách hiển thị trong cửa sổ chi tiết.

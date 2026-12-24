@@ -109,7 +109,7 @@ export default function Borrows() {
       <PageHeading
         eyebrow="LƯU THÔNG THƯ VIỆN"
         title="Mượn & trả sách"
-        description="Theo dõi mỗi lượt mượn trực quan với ảnh bìa sách, để tri thức luôn tiếp nối hành trình."
+        description="Mỗi phiếu ghi một lượt mượn một bản sách. Tất cả bao gồm cả phiếu đã trả."
         action={
           <button className="button primary" onClick={openCreate}>
             <Plus size={18} />
