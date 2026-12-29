@@ -13,23 +13,22 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 const links = [
-  ["/", "Tổng quan", LayoutDashboard],
-  ["/books", "Quản lý sách", BookOpen],
-  ["/readers", "Độc giả", Users],
-  ["/borrows", "Mượn & trả sách", Repeat2],
+  ["/", "Dashboard", LayoutDashboard],
+  ["/books", "Book catalog", BookOpen],
+  ["/readers", "Readers", Users],
+  ["/borrows", "Loans & returns", Repeat2],
 ];
 export default function AppLayout() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const name =
-    links.find(([path]) => path === location.pathname)?.[1] ||
-    "Trang không tồn tại";
+    links.find(([path]) => path === location.pathname)?.[1] || "Page not found";
   return (
     <div className="app-shell">
       {open && (
         <button
           className="sidebar-overlay"
-          aria-label="Đóng menu"
+          aria-label="Close menu"
           onClick={() => setOpen(false)}
         />
       )}
@@ -39,17 +38,17 @@ export default function AppLayout() {
             <BookOpenCheck size={25} />
           </span>
           <span>
-            thư viện<span className="brand-subtitle">LIBRARY MANAGEMENT</span>
+            Library<span className="brand-subtitle">LIBRARY MANAGEMENT</span>
           </span>
         </NavLink>
         <button
           className="mobile-close icon-button"
           onClick={() => setOpen(false)}
-          aria-label="Đóng menu"
+          aria-label="Close menu"
         >
           <X />
         </button>
-        <p className="nav-label">KHÔNG GIAN QUẢN LÝ</p>
+        <p className="nav-label">MANAGEMENT</p>
         <nav>
           {links.map(([path, label, Icon]) => (
             <NavLink
@@ -72,24 +71,23 @@ export default function AppLayout() {
             <BookOpen size={24} />
           </div>
           <h3>
-            Mỗi cuốn sách,
-            <br />
-            một chân trời mới.
+            Every book opens
+            <br />a new world.
           </h3>
           <p>
-            Kết nối tri thức, nuôi dưỡng
+            Share what you learn.
             <br />
-            thói quen đọc mỗi ngày.
+            Make time to read every day.
           </p>
           <NavLink to="/books" onClick={() => setOpen(false)}>
-            Khám phá kho sách <ArrowUpRight size={16} />
+            Browse the catalog <ArrowUpRight size={16} />
           </NavLink>
         </div>
         <div className="sidebar-footer">
-          <span className="avatar">TV</span>
+          <span className="avatar">LB</span>
           <div>
-            <strong>Không gian thủ thư</strong>
-            <small>Quản lý thư viện</small>
+            <strong>Librarian</strong>
+            <small>Library staff</small>
           </div>
           <span className="online-dot" />
         </div>
@@ -99,19 +97,19 @@ export default function AppLayout() {
           <div className="flex items-center gap-3">
             <button
               className="mobile-menu icon-button"
-              aria-label="Mở menu"
+              aria-label="Open menu"
               onClick={() => setOpen(true)}
             >
               <Menu />
             </button>
-            <span className="breadcrumb-root">Không gian làm việc</span>
+            <span className="breadcrumb-root">Workspace</span>
             <ChevronRight size={14} className="text-slate-400" />
             <strong>{name}</strong>
           </div>
           <div className="header-date">
             <CalendarDays size={17} />
             <span>
-              {new Intl.DateTimeFormat("vi-VN", {
+              {new Intl.DateTimeFormat("en-US", {
                 day: "numeric",
                 month: "long",
                 year: "numeric",
@@ -124,7 +122,7 @@ export default function AppLayout() {
           <Outlet />
         </main>
         <footer className="main-footer">
-          <span>Thư viện · Không gian kết nối tri thức</span>
+          <span>Library · A place to share knowledge</span>
           <span>Library Management System</span>
         </footer>
       </div>

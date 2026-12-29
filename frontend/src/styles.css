@@ -1379,6 +1379,17 @@ input::placeholder {
     margin-top: 30px;
   }
 }
+@media (max-width: 480px) {
+  .dashboard-grid th,
+  .dashboard-grid td {
+    padding-inline: 8px;
+  }
+  .dashboard-grid .book-cell {
+    min-width: 0;
+    gap: 7px;
+    overflow-wrap: anywhere;
+  }
+}
 @media (max-width: 390px) {
   .book-art {
     opacity: 0.5;

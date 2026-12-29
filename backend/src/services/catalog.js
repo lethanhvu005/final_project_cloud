@@ -84,7 +84,7 @@ export async function get(resource, id, client = pool) {
   const { rows } = await client.query(`SELECT * FROM ${resource} WHERE id=$1`, [
     id,
   ]);
-  if (!rows[0]) throw new AppError(404, "Không tìm thấy bản ghi.");
+  if (!rows[0]) throw new AppError(404, "Record not found.");
   return rows[0];
 }
 export async function create(resource, value) {
@@ -106,14 +106,14 @@ export async function update(resource, id, value) {
     } = await client.query(`SELECT * FROM ${resource} WHERE id=$1 FOR UPDATE`, [
       id,
     ]);
-    if (!old) throw new AppError(404, "Không tìm thấy bản ghi.");
+    if (!old) throw new AppError(404, "Record not found.");
     const fields = [...definitions[resource].fields];
     if (resource === "books") {
       const borrowed = old.quantity - old.available_quantity;
       if (value.quantity < borrowed)
         throw new AppError(
           409,
-          `Đang có ${borrowed} bản được mượn. Tổng số lượng không được nhỏ hơn số này.`,
+          `The total cannot be lower than the number of copies on loan (${borrowed}).`,
         );
       fields.push("available_quantity");
       value = { ...value, available_quantity: value.quantity - borrowed };
@@ -130,6 +130,6 @@ export async function remove(resource, id) {
     `DELETE FROM ${resource} WHERE id=$1 RETURNING id`,
     [id],
   );
-  if (!result.rowCount) throw new AppError(404, "Không tìm thấy bản ghi.");
+  if (!result.rowCount) throw new AppError(404, "Record not found.");
   return result.rows[0];
 }

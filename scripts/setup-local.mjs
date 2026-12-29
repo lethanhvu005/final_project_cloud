@@ -39,5 +39,5 @@ run("docker", [
 run(process.execPath, ["scripts/database.js", "schema"], `${root}/backend`);
 run(process.execPath, ["scripts/database.js", "seed"], `${root}/backend`);
 console.log(
-  "PostgreSQL sẵn sàng. Chạy npm run dev:backend và npm run dev:frontend ở hai terminal.",
+  "PostgreSQL is ready. Run npm run dev:backend and npm run dev:frontend in separate terminals.",
 );

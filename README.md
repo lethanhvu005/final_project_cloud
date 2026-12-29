@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý thư viện cho bài tập Cloud Computing: **React + Node.js/Express + PostgreSQL**, sẵn cấu hình triển khai thành **Render Static Site + Web Service + Postgres**.
 
-Giao diện tiếng Việt, sidebar navy, bố cục responsive; dữ liệu lấy trực tiếp từ API và PostgreSQL. Không sử dụng ORM hay dữ liệu mock ở frontend.
+Giao diện tiếng Anh sử dụng thanh điều hướng màu xanh đậm và tự điều chỉnh theo kích thước màn hình. Ứng dụng lấy dữ liệu trực tiếp từ API và PostgreSQL. Không sử dụng ORM hay dữ liệu mock ở frontend.
 
 ![Dashboard desktop](docs/screenshots/dashboard-desktop.png)
 
@@ -18,7 +18,7 @@ Mỗi phiếu mượn ứng với **một bản sách**. `available_quantity` do
 
 Mượn sách khóa hàng sách bằng `SELECT ... FOR UPDATE`, kiểm tra tồn, tạo phiếu và giảm tồn trong cùng transaction. Trả sách khóa phiếu rồi khóa sách, chỉ chấp nhận phiếu chưa trả và tăng tồn đúng một lần. Lỗi bất kỳ sẽ rollback, connection luôn được release.
 
-`status` lưu `BORROWED` hoặc `RETURNED`; `display_status` tính thêm `OVERDUE` từ hạn trả và ngày hiện tại tại Việt Nam. Ngày đến hạn hôm nay chưa tính là quá hạn. Dashboard **Đang mượn** gồm tất cả phiếu chưa trả, kể cả quá hạn; bộ lọc **Đang mượn** chỉ lấy phiếu chưa quá hạn để không trùng bộ lọc **Quá hạn**.
+`status` lưu `BORROWED` hoặc `RETURNED`; `display_status` tính thêm `OVERDUE` từ hạn trả và ngày hiện tại tại Việt Nam. Ngày đến hạn hôm nay chưa tính là quá hạn. Dashboard **On loan** gồm tất cả phiếu chưa trả, kể cả quá hạn; bộ lọc **On loan** chỉ lấy phiếu chưa quá hạn để không trùng bộ lọc **Overdue**.
 
 Không xóa sách/độc giả đã có lịch sử mượn, kể cả phiếu đã trả, để bảo toàn lịch sử. Không nhận ngày mượn tương lai; ngày trả phải từ ngày mượn đến hôm nay.
 
@@ -185,14 +185,14 @@ Lệnh trên tạo dữ liệu thật. API trả `201` và `data.id` của sách
 
 Luồng kiểm tra bằng giao diện:
 
-1. Vào **Quản lý sách**, thêm sách có tổng số lượng 1; tìm theo ISBN hoặc tên vừa nhập.
+1. Vào **Book catalog**, thêm sách có tổng số lượng 1; tìm theo ISBN hoặc tên vừa nhập.
 2. Sửa tên/thể loại, kiểm tra thay đổi còn nguyên sau khi refresh.
-3. Vào **Độc giả**, thêm một độc giả.
-4. Vào **Mượn & trả sách → Tạo phiếu mượn**, chọn sách/độc giả, chọn ngày mượn và hạn trả.
+3. Vào **Readers**, thêm một độc giả.
+4. Vào **Loans & returns → New loan**, chọn sách/độc giả, chọn ngày mượn và hạn trả.
 5. Kiểm tra số bản sẵn có giảm từ 1 xuống 0. Không thể mượn tiếp khi hết sách.
-6. Bấm **Trả sách**, số bản sẵn có trở lại 1; phiếu chuyển sang **Đã trả**.
+6. Bấm **Return**, số bản sẵn có trở lại 1; phiếu chuyển sang **Returned**.
 7. Thử xóa sách/độc giả đã có lịch sử: API từ chối. Thử xóa bản ghi mới chưa được mượn: thành công.
-8. Tạo phiếu có ngày mượn và hạn trả trong quá khứ để kiểm tra **Quá hạn** và Dashboard.
+8. Tạo phiếu có ngày mượn và hạn trả trong quá khứ để kiểm tra **Overdue** và Dashboard.
 
 Kiểm thử tự động:
 

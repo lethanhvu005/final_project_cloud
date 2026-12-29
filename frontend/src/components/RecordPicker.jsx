@@ -18,8 +18,8 @@ export default function RecordPicker({ resource, label, value, onChange }) {
         <div className="search-box">
           <Search size={16} />
           <input
-            aria-label={`Tìm ${label.toLowerCase()}`}
-            placeholder={`Tìm ${label.toLowerCase()}…`}
+            aria-label={`Search ${resource}`}
+            placeholder={`Search ${resource}…`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             maxLength={200}
@@ -31,16 +31,16 @@ export default function RecordPicker({ resource, label, value, onChange }) {
           <div className="picker-row">
             {isBook && <BookCover book={value} size="xs" />}
             <div>
-              Đã chọn: <strong>{value.title || value.full_name}</strong>
+              Selected: <strong>{value.title || value.full_name}</strong>
             </div>
           </div>
           <button type="button" onClick={() => onChange(null)}>
-            Đổi
+            Change
           </button>
         </div>
       )}
       {loading ? (
-        <p className="form-hint">Đang tìm…</p>
+        <p className="form-hint">Searching…</p>
       ) : error ? (
         <p className="form-error" role="alert">
           {error}
@@ -61,20 +61,20 @@ export default function RecordPicker({ resource, label, value, onChange }) {
                   <strong>{row.title || row.full_name}</strong>
                   <span>
                     {isBook
-                      ? `${row.author} · ${row.available_quantity} bản còn sẵn`
-                      : row.email || `Độc giả #${row.id}`}
+                      ? `${row.author} · ${row.available_quantity} available`
+                      : row.email || `Reader #${row.id}`}
                   </span>
                 </div>
               </div>
             </button>
           ))}
           {!rows.length && (
-            <p>Không tìm thấy. Hãy thêm {label.toLowerCase()} trước.</p>
+            <p>No matching {resource}. Try a different search.</p>
           )}
         </div>
       )}
       <p className="form-hint">
-        Hiển thị tối đa 20 kết quả; nhập từ khóa để tìm trong toàn bộ danh sách.
+        Showing up to 20 results. Type to search all {resource}.
       </p>
     </div>
   );

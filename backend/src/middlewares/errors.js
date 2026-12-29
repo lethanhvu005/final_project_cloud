@@ -11,7 +11,7 @@ export function errorHandler(error, req, res, next) {
   if (error instanceof ZodError)
     return res.status(400).json({
       success: false,
-      message: "Dữ liệu không hợp lệ.",
+      message: "Invalid input.",
       errors: error.issues.map((i) => ({
         field: i.path.join("."),
         message: i.message,
@@ -20,26 +20,27 @@ export function errorHandler(error, req, res, next) {
   if (error.code === "23505")
     return res
       .status(409)
-      .json({ success: false, message: "ISBN hoặc email đã tồn tại." });
+      .json({
+        success: false,
+        message: "This ISBN or email address is already in use.",
+      });
   if (error.code === "23503")
     return res.status(409).json({
       success: false,
       message:
-        "Dữ liệu liên quan không tồn tại hoặc bản ghi đã có lịch sử mượn, không thể xóa.",
+        "The related record is missing or the record has a loan history and cannot be deleted.",
     });
   if (["23514", "22003", "22007", "22008"].includes(error.code))
     return res.status(400).json({
       success: false,
-      message: "Dữ liệu vi phạm ràng buộc số lượng hoặc ngày tháng.",
+      message: "Check the quantities and dates.",
     });
   if (error.type === "entity.parse.failed")
-    return res
-      .status(400)
-      .json({ success: false, message: "JSON không hợp lệ." });
+    return res.status(400).json({ success: false, message: "Invalid JSON." });
   if (error.type === "entity.too.large")
     return res
       .status(413)
-      .json({ success: false, message: "Nội dung yêu cầu quá lớn." });
+      .json({ success: false, message: "The request is too large." });
   if (error instanceof AppError)
     return res
       .status(error.status)
@@ -47,6 +48,6 @@ export function errorHandler(error, req, res, next) {
   console.error("API error:", error.code || error.name);
   res.status(500).json({
     success: false,
-    message: "Không thể xử lý yêu cầu. Vui lòng thử lại sau.",
+    message: "Could not process the request. Please try again later.",
   });
 }

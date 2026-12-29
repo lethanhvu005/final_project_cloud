@@ -1,3 +1,5 @@
+import { categoryLabel } from "./catalogText.js";
+
 const KNOWN_COVERS = {
   9786041000001: "/covers/hoa-vang.svg",
   9786041000002: "/covers/mat-biec.svg",
@@ -25,14 +27,14 @@ const TITLE_COVERS = [
 ];
 
 export const COVER_PRESETS = [
-  ["/covers/clean-code.svg", "Công nghệ · Xanh ngọc"],
-  ["/covers/ddia.svg", "Hệ thống · Tím đậm"],
-  ["/covers/hoa-vang.svg", "Văn học · Thảo nguyên"],
-  ["/covers/mat-biec.svg", "Tiểu thuyết · Xanh biếc"],
-  ["/covers/nha-gia-kim.svg", "Kinh điển · Sa mạc vàng"],
-  ["/covers/luoc-su-thoi-gian.svg", "Khoa học · Vũ trụ"],
-  ["/covers/dac-nhan-tam.svg", "Kỹ năng · Đỏ đô"],
-  ["/covers/tuoi-tre.svg", "Cảm hứng · Xanh dương"],
+  ["/covers/clean-code.svg", "Technology · Teal"],
+  ["/covers/ddia.svg", "Systems · Deep purple"],
+  ["/covers/hoa-vang.svg", "Literature · Meadow"],
+  ["/covers/mat-biec.svg", "Fiction · Turquoise"],
+  ["/covers/nha-gia-kim.svg", "Classics · Desert gold"],
+  ["/covers/luoc-su-thoi-gian.svg", "Science · Space"],
+  ["/covers/dac-nhan-tam.svg", "Self-help · Burgundy"],
+  ["/covers/tuoi-tre.svg", "Inspiration · Blue"],
 ];
 
 const PALETTES = [
@@ -54,7 +56,7 @@ function escapeXml(text = "") {
 }
 
 function wrapLines(text, maxChars = 15, maxLines = 3) {
-  const words = String(text || "Sách thư viện")
+  const words = String(text || "Library book")
     .trim()
     .split(/\s+/);
   const lines = [];
@@ -76,9 +78,9 @@ function wrapLines(text, maxChars = 15, maxLines = 3) {
 }
 
 export function buildGeneratedCover({
-  title = "Tác phẩm mới",
-  author = "Thư viện",
-  category = "Tri thức",
+  title = "New book",
+  author = "Library",
+  category = "General",
   index = 0,
 }) {
   const seed =
@@ -87,11 +89,12 @@ export function buildGeneratedCover({
       .reduce((acc, ch) => acc + ch.charCodeAt(0), 0) + Number(index || 0);
   const [c1, c2, accent, light] = PALETTES[seed % PALETTES.length];
   const lines = wrapLines(title, 15, 3);
-  const catText = escapeXml((category || "THƯ VIỆN TRI THỨC").toUpperCase()).slice(
-    0,
-    22,
+  const catText = escapeXml(
+    categoryLabel(category || "Library")
+      .toUpperCase()
+      .slice(0, 22),
   );
-  const authorText = escapeXml(author || "Tác giả").slice(0, 24);
+  const authorText = escapeXml((author || "Author").slice(0, 24));
   const titleSvg = lines
     .map(
       (line, idx) =>

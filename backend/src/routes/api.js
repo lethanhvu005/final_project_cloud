@@ -9,7 +9,7 @@ api.get("/health", async (req, res) => {
   } catch {
     res
       .status(503)
-      .json({ success: false, message: "Chưa kết nối được PostgreSQL." });
+      .json({ success: false, message: "Could not connect to PostgreSQL." });
   }
 });
 for (const resource of ["books", "readers"]) {

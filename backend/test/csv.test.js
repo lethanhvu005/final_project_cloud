@@ -1,5 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import {
+  bookDescription,
+  categoryLabel,
+  categoryValue,
+  countLabel,
+} from "../../frontend/src/services/catalogText.js";
 import { toCsv } from "../../frontend/src/services/csv.js";
 import {
   buildGeneratedCover,
@@ -38,4 +44,15 @@ test("Book cover resolver maps custom URLs, seed ISBNs, titles and generated SVG
   });
   assert.ok(generated.startsWith("data:image/svg+xml;utf8,"));
   assert.ok(decodeURIComponent(generated).includes("&lt;Mới&gt;"));
+});
+
+test("English labels keep the stored category and custom text intact", () => {
+  assert.equal(categoryLabel("Công nghệ"), "Technology");
+  assert.equal(categoryLabel(null), "Uncategorized");
+  assert.equal(categoryValue("Technology", ["Công nghệ"]), "Công nghệ");
+  assert.equal(categoryValue("Technology", [], "Công nghệ"), "Công nghệ");
+  assert.equal(categoryValue("New category", []), "New category");
+  assert.equal(bookDescription("Custom summary"), "Custom summary");
+  assert.equal(countLabel(1, "copy", "copies"), "1 copy");
+  assert.equal(countLabel(0, "copy", "copies"), "0 copies");
 });

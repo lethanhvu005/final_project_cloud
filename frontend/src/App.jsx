@@ -24,9 +24,9 @@ export default function App() {
               path="*"
               element={
                 <div className="state">
-                  <h1>Không tìm thấy trang</h1>
+                  <h1>Page not found</h1>
                   <Link className="button primary" to="/">
-                    Về tổng quan
+                    Back to dashboard
                   </Link>
                 </div>
               }

@@ -27,13 +27,13 @@ export default function BookCover({
   }, [primarySrc]);
 
   const src = failedUrl === primarySrc ? fallbackSrc : primarySrc;
-  const title = book.title || book.book_title || "Sách";
+  const title = book.title || book.book_title || "Book";
 
   return (
     <span className={`book-cover-frame size-${size} ${className}`.trim()}>
       <img
         src={src}
-        alt={`Bìa sách ${title}`}
+        alt={`Cover of ${title}`}
         loading="lazy"
         onError={() => {
           if (failedUrl !== primarySrc) setFailedUrl(primarySrc);

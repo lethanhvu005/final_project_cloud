@@ -54,7 +54,7 @@ test("Book filters, summaries and pagination use the same matching records", asy
     await api.delete(`/api/books/${row.id}`);
 });
 if (process.env.LIBRARY_TEST_DATABASE !== "1")
-  throw new Error("Chạy bằng npm test để dùng database tạm riêng.");
+  throw new Error("Run npm test to use an isolated temporary database.");
 const api = request(app);
 let sequence = 0;
 async function book(quantity = 1) {
@@ -192,6 +192,19 @@ test("Readers CRUD, search and case-insensitive unique email", async () => {
   assert.equal((await api.delete(`/api/readers/${r.id}`)).status, 200);
   assert.equal((await api.get(`/api/readers/${r.id}`)).status, 404);
 });
+test("Book validation returns English field errors", async () => {
+  const response = await api.post("/api/books").send({
+    title: " ",
+    author: "A",
+    quantity: 1,
+  });
+  assert.equal(response.status, 400);
+  assert.equal(response.body.message, "Invalid input.");
+  assert.deepEqual(response.body.errors, [
+    { field: "title", message: "This field is required." },
+  ]);
+});
+
 test("Reject invalid bodies, IDs, query params, dates and duplicate ISBN", async () => {
   const b = await book();
   assert.equal(

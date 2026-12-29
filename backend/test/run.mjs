@@ -3,7 +3,7 @@ import pg from "pg";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 if (!process.env.DATABASE_URL) {
-  console.error("Cần DATABASE_URL để tạo database kiểm thử riêng.");
+  console.error("Set DATABASE_URL to create an isolated test database.");
   process.exit(1);
 }
 const name = `library_test_${randomBytes(6).toString("hex")}`;
@@ -36,7 +36,7 @@ try {
   });
 } catch (error) {
   console.error(
-    "Không thể chạy test trên database riêng:",
+    "Could not run tests in an isolated database:",
     error.code || error.name,
   );
   process.exitCode = 1;

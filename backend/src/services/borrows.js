@@ -35,20 +35,20 @@ export async function borrow(value) {
       rows: [{ today }],
     } = await client.query("SELECT CURRENT_DATE::text today");
     if (value.borrow_date > today)
-      throw new AppError(400, "Ngày mượn không được ở tương lai.");
+      throw new AppError(400, "The checkout date cannot be in the future.");
     const {
       rows: [book],
     } = await client.query("SELECT * FROM books WHERE id=$1 FOR UPDATE", [
       value.book_id,
     ]);
-    if (!book) throw new AppError(404, "Không tìm thấy sách.");
+    if (!book) throw new AppError(404, "Book not found.");
     if (book.available_quantity === 0)
-      throw new AppError(409, "Sách đã hết, không thể tạo phiếu mượn.");
+      throw new AppError(409, "No copies are available for checkout.");
     const { rowCount } = await client.query(
       "SELECT id FROM readers WHERE id=$1 FOR KEY SHARE",
       [value.reader_id],
     );
-    if (!rowCount) throw new AppError(404, "Không tìm thấy độc giả.");
+    if (!rowCount) throw new AppError(404, "Reader not found.");
     const {
       rows: [record],
     } = await client.query(
@@ -70,15 +70,18 @@ export async function returnBook(id, value) {
       "SELECT * FROM borrow_records WHERE id=$1 FOR UPDATE",
       [id],
     );
-    if (!record) throw new AppError(404, "Không tìm thấy phiếu mượn.");
+    if (!record) throw new AppError(404, "Loan not found.");
     if (record.status === "RETURNED")
-      throw new AppError(409, "Phiếu này đã được trả trước đó.");
+      throw new AppError(409, "This book has already been returned.");
     const {
       rows: [{ today }],
     } = await client.query("SELECT CURRENT_DATE::text today");
     const date = value.return_date || today;
     if (date < record.borrow_date || date > today)
-      throw new AppError(400, "Ngày trả phải từ ngày mượn đến hôm nay.");
+      throw new AppError(
+        400,
+        "The return date must be between the checkout date and today.",
+      );
     await client.query("SELECT id FROM books WHERE id=$1 FOR UPDATE", [
       record.book_id,
     ]);
@@ -113,7 +116,7 @@ export async function dashboard() {
       `${joined} ORDER BY br.id DESC LIMIT 5`,
     );
     const { rows: categories } = await client.query(
-      "SELECT coalesce(nullif(category,''),'Chưa phân loại') name, count(*)::int count FROM books GROUP BY 1 ORDER BY count(*) DESC LIMIT 5",
+      "SELECT coalesce(nullif(category,''),'Uncategorized') name, count(*)::int count FROM books GROUP BY 1 ORDER BY count(*) DESC LIMIT 5",
     );
     const { rows: featured_books } = await client.query(
       "SELECT id, title, author, category, isbn, quantity, available_quantity, cover_url FROM books ORDER BY available_quantity DESC, id ASC LIMIT 6",

@@ -63,7 +63,7 @@ export default function Borrows() {
     e.preventDefault();
     setError("");
     if (!book || !reader) {
-      setError("Vui lòng chọn sách và độc giả.");
+      setError("Select a book and a reader.");
       return;
     }
     setBusy(true);
@@ -75,7 +75,7 @@ export default function Borrows() {
         due_date: dueDate,
       });
       close();
-      toast("Đã tạo phiếu mượn và cập nhật kho sách.");
+      toast("Book checked out. Inventory updated.");
       result.reload();
     } catch (e) {
       setError(errorMessage(e));
@@ -94,7 +94,7 @@ export default function Borrows() {
         return_date: returnDate,
       });
       close();
-      toast("Đã ghi nhận trả sách.");
+      toast("Book returned.");
       result.reload();
     } catch (e) {
       setError(errorMessage(e));
@@ -107,13 +107,13 @@ export default function Borrows() {
   return (
     <>
       <PageHeading
-        eyebrow="LƯU THÔNG THƯ VIỆN"
-        title="Mượn & trả sách"
-        description="Mỗi phiếu ghi một lượt mượn một bản sách. Tất cả bao gồm cả phiếu đã trả."
+        eyebrow="CIRCULATION"
+        title="Loans & returns"
+        description="Each loan covers one copy. Select All to include returned books."
         action={
           <button className="button primary" onClick={openCreate}>
             <Plus size={18} />
-            Tạo phiếu mượn
+            New loan
           </button>
         }
       />
@@ -121,10 +121,10 @@ export default function Borrows() {
         <div className="catalog-toolbar">
           <div className="tabs">
             {[
-              ["ALL", "Tất cả"],
-              ["BORROWED", "Đang mượn"],
-              ["OVERDUE", "Quá hạn"],
-              ["RETURNED", "Đã trả"],
+              ["ALL", "All"],
+              ["BORROWED", "On loan"],
+              ["OVERDUE", "Overdue"],
+              ["RETURNED", "Returned"],
             ].map(([value, label]) => (
               <button
                 className={status === value ? "selected" : ""}
@@ -141,8 +141,8 @@ export default function Borrows() {
           <label className="search-box">
             <Search size={18} />
             <input
-              aria-label="Tìm phiếu mượn"
-              placeholder="Tìm sách hoặc độc giả…"
+              aria-label="Search loans"
+              placeholder="Search by book or reader…"
               value={search}
               maxLength={200}
               onChange={(e) => {
@@ -164,13 +164,13 @@ export default function Borrows() {
               <thead>
                 <tr>
                   {[
-                    "MÃ PHIẾU",
-                    "SÁCH / ĐỘC GIẢ",
-                    "NGÀY MƯỢN",
-                    "HẠN TRẢ",
-                    "NGÀY TRẢ",
-                    "TRẠNG THÁI",
-                    "THAO TÁC",
+                    "LOAN ID",
+                    "BOOK / READER",
+                    "CHECKOUT DATE",
+                    "DUE DATE",
+                    "RETURN DATE",
+                    "STATUS",
+                    "ACTIONS",
                   ].map((s) => (
                     <th key={s}>{s}</th>
                   ))}
@@ -214,10 +214,10 @@ export default function Borrows() {
                           }}
                         >
                           <Check size={15} />
-                          Trả sách
+                          Return
                         </button>
                       ) : (
-                        <span className="text-slate-400 text-xs">Hoàn tất</span>
+                        <span className="text-slate-400 text-xs">Complete</span>
                       )}
                     </td>
                   </tr>
@@ -231,27 +231,27 @@ export default function Borrows() {
         )}
       </section>
       <p className="page-tip">
-        Mỗi phiếu mượn tương ứng một bản sách. Phiếu quá hạn được xác định tự
-        động theo ngày tại Việt Nam.
+        A loan becomes overdue the day after its due date, based on local time
+        in Vietnam.
       </p>
       {creating && (
-        <Modal title="Tạo phiếu mượn" onClose={close} busy={busy}>
+        <Modal title="New loan" onClose={close} busy={busy}>
           <form onSubmit={submit}>
             <div className="form-grid">
               <RecordPicker
                 resource="books"
-                label="Sách"
+                label="Book"
                 value={book}
                 onChange={setBook}
               />
               <RecordPicker
                 resource="readers"
-                label="Độc giả"
+                label="Reader"
                 value={reader}
                 onChange={setReader}
               />
               <label>
-                Ngày mượn <span className="required">*</span>
+                Checkout date <span className="required">*</span>
                 <input
                   type="date"
                   required
@@ -261,7 +261,7 @@ export default function Borrows() {
                 />
               </label>
               <label>
-                Hạn trả <span className="required">*</span>
+                Due date <span className="required">*</span>
                 <input
                   type="date"
                   required
@@ -283,30 +283,30 @@ export default function Borrows() {
                 disabled={busy}
                 onClick={close}
               >
-                Hủy
+                Cancel
               </button>
               <button className="button primary" disabled={busy}>
-                {busy ? "Đang tạo…" : "Xác nhận mượn"}
+                {busy ? "Checking out…" : "Check out book"}
               </button>
             </div>
           </form>
         </Modal>
       )}
       {returning && (
-        <Modal title="Ghi nhận trả sách" onClose={close} busy={busy}>
+        <Modal title="Return book" onClose={close} busy={busy}>
           <form onSubmit={returnBook}>
             <div className="return-summary">
               <div className="book-cell">
                 <BookCover book={returning} size="md" />
                 <div>
                   <strong>{returning.book_title}</strong>
-                  <p>Độc giả: {returning.reader_name}</p>
-                  <p>Hạn trả: {formatDate(returning.due_date)}</p>
+                  <p>Reader: {returning.reader_name}</p>
+                  <p>Due date: {formatDate(returning.due_date)}</p>
                 </div>
               </div>
             </div>
             <label>
-              Ngày trả thực tế
+              Return date
               <input
                 type="date"
                 required
@@ -328,10 +328,10 @@ export default function Borrows() {
                 disabled={busy}
                 onClick={close}
               >
-                Hủy
+                Cancel
               </button>
               <button className="button primary" disabled={busy}>
-                {busy ? "Đang lưu…" : "Xác nhận trả sách"}
+                {busy ? "Saving…" : "Confirm return"}
               </button>
             </div>
           </form>

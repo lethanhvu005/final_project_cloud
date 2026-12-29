@@ -15,7 +15,7 @@ app.use(
     origin(origin, done) {
       done(
         origin && !origins.includes(origin)
-          ? new AppError(403, "Origin không được phép.")
+          ? new AppError(403, "Origin not allowed.")
           : null,
         true,
       );
@@ -25,8 +25,6 @@ app.use(
 app.use(express.json({ limit: "32kb" }));
 app.use("/api", api);
 app.use((req, res) =>
-  res
-    .status(404)
-    .json({ success: false, message: "Không tìm thấy đường dẫn API." }),
+  res.status(404).json({ success: false, message: "API endpoint not found." }),
 );
 app.use(errorHandler);

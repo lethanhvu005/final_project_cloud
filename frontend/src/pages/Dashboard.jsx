@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { useApi } from "../hooks/useApi";
+import { categoryLabel, countLabel } from "../services/catalogText";
 import BookCover from "../components/BookCover";
 import { PageHeading, State, Status, formatDate } from "../components/UI";
 
@@ -21,13 +22,13 @@ export default function Dashboard() {
   return (
     <>
       <PageHeading
-        eyebrow="KHÔNG GIAN TRI THỨC"
-        title="Tổng quan thư viện"
-        description="Theo dõi kho sách, độc giả và các phiếu cần xử lý."
+        eyebrow="DASHBOARD"
+        title="Library overview"
+        description="Track books, readers and loans that need attention."
         action={
           <Link className="button primary" to="/borrows?new=1">
             <Plus size={18} />
-            Tạo phiếu mượn
+            New loan
           </Link>
         }
       />
@@ -37,23 +38,24 @@ export default function Dashboard() {
           <div className="welcome-banner">
             <div className="banner-content">
               <span className="banner-label">
-                <span /> KỆ SÁCH HÔM NAY
+                <span /> ON THE SHELF TODAY
               </span>
               <h2>
-                {stats.available_copies} bản sách
+                {countLabel(stats.available_copies, "copy", "copies")}
                 <br />
-                sẵn sàng cho mượn
+                available to borrow
               </h2>
               <p>
-                Thư viện có {stats.total_books} đầu sách. Độc giả đang giữ{" "}
-                {stats.active_borrows} bản.
+                {countLabel(stats.total_books, "title")} in the catalog.{" "}
+                {countLabel(stats.active_borrows, "copy", "copies")} on loan.
               </p>
               <div className="banner-actions">
                 <Link to="/books" className="banner-cta">
-                  Khám phá kho sách <ArrowRight size={17} />
+                  Browse the catalog <ArrowRight size={17} />
                 </Link>
                 <span className="banner-pill">
-                  <Sparkles size={14} /> Tổng cộng {stats.total_copies} bản
+                  <Sparkles size={14} />{" "}
+                  {countLabel(stats.total_copies, "copy", "copies")} in total
                 </span>
               </div>
             </div>
@@ -73,30 +75,30 @@ export default function Dashboard() {
             {[
               [
                 Library,
-                "Đầu sách",
+                "Book titles",
                 stats.total_books,
-                `${stats.total_copies} bản sách trong thư viện`,
+                `${countLabel(stats.total_copies, "copy", "copies")} in the collection`,
                 "blue",
               ],
               [
                 Users,
-                "Độc giả",
+                "Readers",
                 stats.total_readers,
-                "Cộng đồng yêu đọc sách",
+                "Registered readers",
                 "violet",
               ],
               [
                 Repeat2,
-                "Đang mượn",
+                "On loan",
                 stats.active_borrows,
-                "Phiếu mượn chưa hoàn trả",
+                "Includes overdue loans",
                 "cyan",
               ],
               [
                 CircleAlert,
-                "Quá hạn",
+                "Overdue",
                 stats.overdue_borrows,
-                "Cần theo dõi và nhắc trả",
+                "Past the due date",
                 "orange",
               ],
             ].map(([Icon, label, value, caption, color]) => (
@@ -107,7 +109,7 @@ export default function Dashboard() {
                     <Icon size={20} />
                   </span>
                 </div>
-                <strong>{value.toLocaleString("vi-VN")}</strong>
+                <strong>{value.toLocaleString("en-US")}</strong>
                 <p>{caption}</p>
               </div>
             ))}
@@ -117,11 +119,11 @@ export default function Dashboard() {
             <section className="panel featured-shelf">
               <div className="panel-heading">
                 <div>
-                  <h2>Kệ sách nổi bật</h2>
-                  <p>Những tác phẩm tiêu biểu đang sẵn có tại thư viện</p>
+                  <h2>Featured books</h2>
+                  <p>Available to borrow now</p>
                 </div>
                 <Link to="/books" className="text-link">
-                  Mở toàn bộ kho sách <ArrowRight size={15} />
+                  View catalog <ArrowRight size={15} />
                 </Link>
               </div>
               <div className="featured-books-strip">
@@ -134,7 +136,7 @@ export default function Dashboard() {
                     <BookCover book={book} index={idx} size="lg" />
                     <div className="featured-book-meta">
                       <span className="category-chip">
-                        {book.category || "Chưa phân loại"}
+                        {categoryLabel(book.category)}
                       </span>
                       <strong>{book.title}</strong>
                       <small>{book.author}</small>
@@ -143,8 +145,8 @@ export default function Dashboard() {
                       >
                         <i />
                         {book.available_quantity
-                          ? `Còn ${book.available_quantity}/${book.quantity} bản`
-                          : "Hết sách"}
+                          ? `${book.available_quantity} of ${book.quantity} available`
+                          : "Unavailable"}
                       </span>
                     </div>
                   </Link>
@@ -157,11 +159,11 @@ export default function Dashboard() {
             <section className="panel">
               <div className="panel-heading">
                 <div>
-                  <h2>Hoạt động mượn gần đây</h2>
-                  <p>Theo dõi những lượt mượn mới nhất kèm bìa sách</p>
+                  <h2>Recent loans</h2>
+                  <p>The five most recent checkouts</p>
                 </div>
                 <Link to="/borrows" className="text-link">
-                  Xem tất cả <ArrowRight size={15} />
+                  View all <ArrowRight size={15} />
                 </Link>
               </div>
               {stats.recent_borrows.length ? (
@@ -169,9 +171,9 @@ export default function Dashboard() {
                   <table>
                     <thead>
                       <tr>
-                        <th>SÁCH / ĐỘC GIẢ</th>
-                        <th>HẠN TRẢ</th>
-                        <th>TRẠNG THÁI</th>
+                        <th>BOOK / READER</th>
+                        <th>DUE DATE</th>
+                        <th>STATUS</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -203,15 +205,15 @@ export default function Dashboard() {
             <section className="panel categories">
               <div className="panel-heading">
                 <div>
-                  <h2>Góc nhìn kho sách</h2>
-                  <p>Phân bố theo thể loại</p>
+                  <h2>Top categories</h2>
+                  <p>Number of titles in each category</p>
                 </div>
                 <BookOpen size={20} className="text-slate-400" />
               </div>
               <div className="category-list">
                 {stats.categories.length ? (
                   stats.categories.map((cat, i) => (
-                    <div key={cat.name}>
+                    <div key={categoryLabel(cat.name)}>
                       <div className="category-label">
                         <span>
                           <i
@@ -225,7 +227,7 @@ export default function Dashboard() {
                               ][i],
                             }}
                           />
-                          {cat.name}
+                          {categoryLabel(cat.name)}
                         </span>
                         <b>{cat.count}</b>
                       </div>
@@ -246,7 +248,9 @@ export default function Dashboard() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-slate-500">Thêm sách để xem phân bố.</p>
+                  <p className="text-slate-500">
+                    Add books to see the breakdown.
+                  </p>
                 )}
               </div>
               <div className="availability">
@@ -254,8 +258,11 @@ export default function Dashboard() {
                   <BookOpen size={21} />
                 </span>
                 <div>
-                  <strong>{stats.available_copies} bản sách sẵn sàng</strong>
-                  <p>Cho những hành trình đọc tiếp theo</p>
+                  <strong>
+                    {countLabel(stats.available_copies, "copy", "copies")}{" "}
+                    available
+                  </strong>
+                  <p>Ready to check out</p>
                 </div>
               </div>
             </section>
@@ -266,17 +273,17 @@ export default function Dashboard() {
             <div>
               <strong>
                 {stats.overdue_borrows
-                  ? `Có ${stats.overdue_borrows} phiếu mượn đã quá hạn`
-                  : "Mọi phiếu mượn đều trong tầm kiểm soát"}
+                  ? countLabel(stats.overdue_borrows, "overdue loan")
+                  : "No overdue loans"}
               </strong>
               <p>
                 {stats.overdue_borrows
-                  ? "Kiểm tra danh sách để liên hệ độc giả và thu hồi sách."
-                  : "Chưa có phiếu quá hạn. Tiếp tục theo dõi các lượt mượn mới nhé."}
+                  ? "Review overdue loans and contact readers about returns."
+                  : "All active loans are within their due dates."}
               </p>
             </div>
             <Link to="/borrows?status=OVERDUE">
-              Xem phiếu mượn <ArrowRight size={16} />
+              View overdue loans <ArrowRight size={16} />
             </Link>
           </div>
         </>

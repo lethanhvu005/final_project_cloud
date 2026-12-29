@@ -1,11 +1,11 @@
 import { z } from "zod";
-z.config(z.locales.vi());
+z.config(z.locales.en());
 const text = (max) =>
   z
     .string()
     .trim()
-    .min(1, "Không được để trống.")
-    .max(max, `Tối đa ${max} ký tự.`);
+    .min(1, "This field is required.")
+    .max(max, `Enter no more than ${max} characters.`);
 const optionalText = (max) =>
   z
     .union([z.string().trim().max(max), z.null()])
@@ -13,12 +13,12 @@ const optionalText = (max) =>
     .transform((v) => v || null);
 const date = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày phải có dạng YYYY-MM-DD.")
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use the YYYY-MM-DD date format.")
   .refine(
     (v) =>
       !Number.isNaN(Date.parse(v)) &&
       new Date(v).toISOString().slice(0, 10) === v,
-    "Ngày không tồn tại.",
+    "Enter a valid date.",
   );
 export const idSchema = z
   .union([z.number(), z.string().regex(/^[1-9]\d*$/)])
@@ -32,7 +32,7 @@ export const bookSchema = z
     quantity: z.number().int().min(0).max(1000000),
     cover_url: optionalText(500).refine(
       (v) => !v || /^(https?:\/\/\S+|\/[\w./-]+)$/i.test(v),
-      "URL ảnh bìa phải bắt đầu bằng http://, https:// hoặc /.",
+      "The cover URL must start with http://, https:// or /.",
     ),
   })
   .strict();
@@ -45,7 +45,7 @@ export const readerSchema = z
       .transform((v) => (v ? v.toLowerCase() : null)),
     phone: optionalText(20).refine(
       (v) => !v || /^[+\d\s().-]{7,20}$/.test(v),
-      "Số điện thoại không hợp lệ.",
+      "Enter a valid phone number.",
     ),
   })
   .strict();
@@ -58,7 +58,7 @@ export const borrowSchema = z
   })
   .strict()
   .refine((v) => v.due_date >= v.borrow_date, {
-    message: "Hạn trả phải từ ngày mượn trở đi.",
+    message: "The due date cannot be earlier than the checkout date.",
     path: ["due_date"],
   });
 export const returnSchema = z.object({ return_date: date.optional() }).strict();

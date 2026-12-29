@@ -8,7 +8,7 @@ export function databaseTarget(raw) {
       throw new Error();
   } catch {
     throw new Error(
-      "DATABASE_URL không hợp lệ. Kiểm tra URL PostgreSQL trong Environment.",
+      "Invalid DATABASE_URL. Check the PostgreSQL URL in the environment settings.",
     );
   }
   const host = url.hostname.toLowerCase();
@@ -20,7 +20,7 @@ export function databaseTarget(raw) {
       ? "localhost"
       : host.startsWith("dpg-")
         ? "Render Postgres"
-        : "PostgreSQL khác";
+        : "Other PostgreSQL";
   return { neon, label: type + " / port " + (url.port || "5432") };
 }
 
@@ -40,7 +40,7 @@ export async function connectForInit(pool, sleep = wait, log = console.warn) {
       if (!transient.has(error.code) || attempt >= 5) throw error;
       const seconds = 2 ** (attempt - 1);
       log(
-        `PostgreSQL: ${error.code}, thử lại sau ${seconds}s (lần ${attempt + 1}/5).`,
+        `PostgreSQL: ${error.code}, retrying in ${seconds}s (attempt ${attempt + 1}/5).`,
       );
       await sleep(seconds * 1000);
     }

@@ -19,7 +19,9 @@ export const pool = new pg.Pool({
   idleTimeoutMillis: 30000,
   options: "-c timezone=Asia/Ho_Chi_Minh",
 });
-pool.on("error", () => console.error("PostgreSQL: kết nối nền bị gián đoạn."));
+pool.on("error", () =>
+  console.error("PostgreSQL: background connection interrupted."),
+);
 
 export async function transaction(work) {
   const client = await pool.connect();

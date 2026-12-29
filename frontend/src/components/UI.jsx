@@ -32,7 +32,10 @@ export function ToastProvider({ children }) {
             <CheckCircle2 size={21} />
           )}
           <span>{toast.message}</span>
-          <button aria-label="Đóng thông báo" onClick={() => setToast(null)}>
+          <button
+            aria-label="Dismiss notification"
+            onClick={() => setToast(null)}
+          >
             <X size={18} />
           </button>
         </div>
@@ -67,14 +70,14 @@ export function Modal({ title, children, onClose, busy = false }) {
     >
       <div className="modal-head">
         <div>
-          <p className="eyebrow">THƯ VIỆN / QUẢN LÝ</p>
+          <p className="eyebrow">LIBRARY MANAGEMENT</p>
           <h2 id="modal-title">{title}</h2>
         </div>
         <button
           className="icon-button"
           onClick={onClose}
           disabled={busy}
-          aria-label="Đóng"
+          aria-label="Close"
         >
           <X size={21} />
         </button>
@@ -88,17 +91,17 @@ export function State({ loading, error, empty, retry }) {
     return (
       <div className="state" role="status">
         <LoaderCircle className="animate-spin text-blue-600" size={30} />
-        <p>Đang tải dữ liệu…</p>
+        <p>Loading…</p>
       </div>
     );
   if (error)
     return (
       <div className="state">
         <AlertCircle className="text-red-500" size={30} />
-        <h3>Chưa thể tải dữ liệu</h3>
+        <h3>Could not load data</h3>
         <p role="alert">{error}</p>
         <button className="button secondary" onClick={retry}>
-          Thử lại
+          Try again
         </button>
       </div>
     );
@@ -106,8 +109,8 @@ export function State({ loading, error, empty, retry }) {
     return (
       <div className="state">
         <BookOpen size={34} className="text-slate-400" />
-        <h3>Chưa có dữ liệu phù hợp</h3>
-        <p>Thêm bản ghi mới hoặc thay đổi điều kiện tìm kiếm.</p>
+        <h3>No results found</h3>
+        <p>Try a different search or add a new record.</p>
       </div>
     );
   return null;
@@ -121,23 +124,23 @@ export function Pagination({ value, onChange }) {
         {total
           ? `${(page - 1) * limit + 1}–${Math.min(page * limit, total)}`
           : "0"}{" "}
-        / {total} bản ghi
+        of {total} {total === 1 ? "record" : "records"}
       </span>
       <div className="flex items-center gap-3">
         <button
           className="icon-button"
-          aria-label="Trang trước"
+          aria-label="Previous page"
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
         >
           <ChevronLeft size={17} />
         </button>
         <span>
-          Trang {page} / {Math.max(1, pages)}
+          Page {page} of {Math.max(1, pages)}
         </span>
         <button
           className="icon-button"
-          aria-label="Trang sau"
+          aria-label="Next page"
           disabled={page >= pages}
           onClick={() => onChange(page + 1)}
         >
@@ -148,12 +151,12 @@ export function Pagination({ value, onChange }) {
   );
 }
 const statusMap = {
-  BORROWED: ["Đang mượn", "blue"],
-  RETURNED: ["Đã trả", "green"],
-  OVERDUE: ["Quá hạn", "orange"],
+  BORROWED: ["On loan", "blue"],
+  RETURNED: ["Returned", "green"],
+  OVERDUE: ["Overdue", "orange"],
 };
 export function Status({ value }) {
-  const [label, color] = statusMap[value] || ["Không rõ", "gray"];
+  const [label, color] = statusMap[value] || ["Unknown", "gray"];
   return (
     <span className={`badge ${color}`}>
       <i />
@@ -161,8 +164,14 @@ export function Status({ value }) {
     </span>
   );
 }
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "Asia/Ho_Chi_Minh",
+});
 export const formatDate = (value) =>
-  value ? new Intl.DateTimeFormat("vi-VN").format(new Date(value)) : "—";
+  value ? dateFormatter.format(new Date(value)) : "—";
 export const today = () =>
   new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Ho_Chi_Minh",

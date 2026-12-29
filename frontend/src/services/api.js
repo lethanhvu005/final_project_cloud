@@ -6,8 +6,13 @@ export const api = axios.create({
 export function errorMessage(error) {
   const data = error.response?.data;
   return (
-    data?.errors?.map((e) => `${e.field}: ${e.message}`).join(" • ") ||
+    data?.errors
+      ?.map(
+        (e) =>
+          `${e.field ? e.field.replaceAll("_", " ") + ": " : ""}${e.message}`,
+      )
+      .join(" • ") ||
     data?.message ||
-    "Không thể kết nối máy chủ. Kiểm tra backend và kết nối mạng."
+    "Could not connect to the server. Check your connection and try again."
   );
 }
