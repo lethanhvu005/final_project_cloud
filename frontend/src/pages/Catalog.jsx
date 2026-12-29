@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  BookOpen,
   Download,
   Image as ImageIcon,
   LayoutGrid,
@@ -146,37 +145,39 @@ export default function Catalog({ resource }) {
     }
   }
 
-  const Icon = isBook ? BookOpen : Users;
+  const addButton = (
+    <button className="button primary" onClick={() => edit()}>
+      <Plus size={18} />
+      Thêm {noun}
+    </button>
+  );
 
   return (
     <>
-      <PageHeading
-        eyebrow={isBook ? "KHO TRI THỨC" : "CỘNG ĐỒNG ĐỌC SÁCH"}
-        title={isBook ? "Quản lý sách" : "Quản lý độc giả"}
-        description={
-          isBook
-            ? "Trực quan hóa kệ sách với ảnh bìa sắc nét, theo dõi tồn kho và phân loại nhanh chóng."
-            : "Kết nối độc giả và đồng hành cùng những hành trình đọc."
-        }
-        action={
-          <button className="button primary" onClick={() => edit()}>
-            <Plus size={18} />
-            Thêm {noun}
-          </button>
-        }
-      />
+      {!isBook && (
+        <PageHeading
+          eyebrow="CỘNG ĐỒNG ĐỌC SÁCH"
+          title="Quản lý độc giả"
+          description="Kết nối độc giả và đồng hành cùng những hành trình đọc."
+          action={addButton}
+        />
+      )}
 
-      <section className="panel">
+      <section className={isBook ? "panel book-catalog" : "panel"}>
         <div className="catalog-toolbar">
-          <div className="flex items-center gap-3">
-            <span className="section-icon">
-              <Icon size={21} />
-            </span>
-            <h2>{isBook ? "Danh mục sách" : "Danh sách độc giả"}</h2>
-            <span className="count-label">
-              {result.data?.pagination?.total ?? "—"}
-            </span>
-          </div>
+          {isBook ? (
+            <h1>Quản lý sách</h1>
+          ) : (
+            <div className="flex items-center gap-3">
+              <span className="section-icon">
+                <Users size={21} />
+              </span>
+              <h2>Danh sách độc giả</h2>
+              <span className="count-label">
+                {result.data?.pagination?.total ?? "—"}
+              </span>
+            </div>
+          )}
 
           <div className="toolbar-right">
             {isBook && (
@@ -187,7 +188,8 @@ export default function Catalog({ resource }) {
               >
                 <button
                   type="button"
-                  className={viewMode === "table" ? "active" : ""}
+                  aria-pressed={viewMode === "table"}
+                  aria-label="Bảng"
                   onClick={() => setViewMode("table")}
                   title="Chế độ bảng"
                 >
@@ -196,7 +198,8 @@ export default function Catalog({ resource }) {
                 </button>
                 <button
                   type="button"
-                  className={viewMode === "grid" ? "active" : ""}
+                  aria-pressed={viewMode === "grid"}
+                  aria-label="Kệ sách"
                   onClick={() => setViewMode("grid")}
                   title="Chế độ kệ sách ảnh"
                 >
@@ -215,7 +218,7 @@ export default function Catalog({ resource }) {
                 }}
                 placeholder={
                   isBook
-                    ? "Tên sách, tác giả hoặc ISBN…"
+                    ? "Tên, tác giả, ISBN…"
                     : "Tên, email hoặc số điện thoại…"
                 }
                 aria-label={`Tìm kiếm ${noun}`}
@@ -223,6 +226,7 @@ export default function Catalog({ resource }) {
               />
             </label>
           </div>
+          {isBook && addButton}
         </div>
 
         <div className="catalog-filters">
@@ -317,23 +321,36 @@ export default function Catalog({ resource }) {
             className="button secondary"
             disabled={result.loading || !!result.error || !rows.length}
             onClick={exportPage}
+            aria-label="Xuất CSV trang này"
+            title="Xuất CSV trang này"
           >
             <Download size={14} />
-            Xuất CSV trang này
+            <span>
+              Xuất CSV<span className="csv-scope"> trang này</span>
+            </span>
           </button>
         </div>
 
         {isBook && !result.loading && !result.error && result.data?.summary && (
           <p className="catalog-summary" role="status">
-            Kết quả lọc: <strong>{result.data.pagination.total}</strong> đầu
-            sách · <strong>{result.data.summary.total_copies}</strong> bản sách
-            · <strong>{result.data.summary.available_copies}</strong> bản còn
-            sẵn ·{" "}
-            <strong>
-              {result.data.summary.total_copies -
-                result.data.summary.available_copies}
-            </strong>{" "}
-            bản đang mượn
+            <span>
+              Kết quả lọc: <strong>{result.data.pagination.total}</strong> đầu
+              sách
+            </span>
+            <span>
+              <strong>{result.data.summary.total_copies}</strong> bản sách
+            </span>
+            <span>
+              <strong>{result.data.summary.available_copies}</strong> bản còn
+              sẵn
+            </span>
+            <span>
+              <strong>
+                {result.data.summary.total_copies -
+                  result.data.summary.available_copies}
+              </strong>{" "}
+              bản đang mượn
+            </span>
           </p>
         )}
 
@@ -366,11 +383,13 @@ export default function Catalog({ resource }) {
                     </span>
                   </button>
                   <div className="book-gallery-body">
-                    <span className="category-chip">
+                    <span className="category-chip" title={row.category}>
                       {row.category || "Chưa phân loại"}
                     </span>
                     <h3 title={row.title}>{row.title}</h3>
-                    <p className="book-gallery-author">{row.author}</p>
+                    <p className="book-gallery-author" title={row.author}>
+                      {row.author}
+                    </p>
                     <div className="book-gallery-meta">
                       <span>
                         Còn <strong>{row.available_quantity}</strong> /{" "}
